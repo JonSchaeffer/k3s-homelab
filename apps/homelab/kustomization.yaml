@@ -15,6 +15,7 @@ resources:
   - ./hermes
   - ./jellyfin
   - ./homeassistant
+  - ./immich
   - ./kometa
   - ./lazy-librarian
   - ./maintainerr
