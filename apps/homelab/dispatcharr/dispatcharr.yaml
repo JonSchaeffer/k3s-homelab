@@ -61,16 +61,27 @@ spec:
     service:
       app:
         controller: *app
-        type: LoadBalancer
-        loadBalancerClass: tailscale
         ports:
           http:
             appProtocol: kubernetes.io/wss
             port: *port
-          vod:
-            port: 8888
           metrics:
             port: 9192
+    # Tailscale Serve ingress (tailnet-only; no funnel) so the UI is reachable at
+    # https://dispatcharr.porgy-monitor.ts.net without a port. Public access is
+    # only via the cloudflared tunnel routes in apps/homelab/cloudflared.
+    ingress:
+      app:
+        enabled: true
+        className: tailscale
+        defaultBackend:
+          service:
+            name: *app
+            port:
+              number: *port
+        tls:
+          - hosts:
+              - *app
     persistence:
       data:
         existingClaim: dispatcharr
