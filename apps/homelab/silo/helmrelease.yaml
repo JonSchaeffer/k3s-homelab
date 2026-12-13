@@ -31,6 +31,10 @@ spec:
               # TLS terminates at the tailscale ingress, so Silo has to be told
               # the URL clients use; otherwise it advertises its pod IP.
               SILO_PUBLIC_URL: https://silo.porgy-monitor.ts.net
+              # Skylake iGPU. The intel device plugin injects /dev/dri/renderD128
+              # from the requested gpu.intel.com/i915 slot.
+              SILO_HW_ACCEL: vaapi
+              SILO_HW_DEVICE: /dev/dri/renderD128
               # media on the NAS is owned by 568 (same account the arrs run as)
               PUID: "568"
               PGID: "568"
@@ -66,9 +70,26 @@ spec:
                 cpu: 200m
                 memory: 1Gi
               limits:
+                # The plugin advertises 3 shared slots per node (sharedDevNum=3);
+                # Plex and Jellyfin hold one each on the Skylake nodes.
+                gpu.intel.com/i915: 1
                 memory: 6Gi
     defaultPodOptions:
       terminationGracePeriodSeconds: 120
+      securityContext:
+        # 44 owns /dev/dri/card0 and 993 owns renderD128 on the hosts; the init
+        # script adds the silo account to the groups of passed-in GPU devices.
+        supplementalGroups: [44, 993, 10000]
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  # k3s-1 is Haswell (0412); the image ships only the iHD driver,
+                  # which cannot initialise there, so pin to the Skylake nodes.
+                  - key: gpu.intel.com/device-id.0300-1912.present
+                    operator: In
+                    values: ["true"]
     service:
       app:
         controller: silo
