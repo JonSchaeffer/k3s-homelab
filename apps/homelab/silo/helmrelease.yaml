@@ -28,8 +28,9 @@ spec:
               tag: latest@sha256:1f8cf0053d314a76cf5c5f5e015cfca81a809d0e0a3fc76baa29bf382224acff
             env:
               TZ: America/New_York
-              # fixed inside the container; the Service maps 8090 -> 8080
-              PORT: "8080"
+              # TLS terminates at the tailscale ingress, so Silo has to be told
+              # the URL clients use; otherwise it advertises its pod IP.
+              SILO_PUBLIC_URL: https://silo.porgy-monitor.ts.net
               # media on the NAS is owned by 568 (same account the arrs run as)
               PUID: "568"
               PGID: "568"
