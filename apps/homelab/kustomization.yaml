@@ -29,6 +29,7 @@ resources:
   - ./radarr
   - ./radarr-uhd
   - ./sabnzbd
+  - ./silo
   - ./scrypted
   - ./sonarr
   - ./stirling-pdf
