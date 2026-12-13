@@ -70,8 +70,7 @@ spec:
                 cpu: 200m
                 memory: 1Gi
               limits:
-                # The plugin advertises 3 shared slots per node (sharedDevNum=3);
-                # Plex and Jellyfin hold one each on the Skylake nodes.
+                # One slot per node. Plex holds k3s-2's, so this lands on k3s-3.
                 gpu.intel.com/i915: 1
                 memory: 6Gi
     defaultPodOptions:
