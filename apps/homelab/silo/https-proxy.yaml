@@ -1,0 +1,102 @@
+---
+# nginx reverse proxy that terminates HTTPS for silo.jonschaeffer.dev on
+# k3s-1's :8444 and proxies to Silo's ClusterIP. Router forwards external
+# TCP 443 -> 192.168.0.67:8444. Buffering is off for media streaming and long
+# uploads; the Silo ingress itself stays tailnet-only.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: silo-https-nginx
+  namespace: homelab
+data:
+  nginx.conf: |
+    events {}
+
+    http {
+        map $http_upgrade $connection_upgrade {
+            default upgrade;
+            ''      close;
+        }
+
+        server {
+            listen 8444 ssl;
+            http2 on;
+            server_name silo.jonschaeffer.dev;
+
+            ssl_certificate     /etc/nginx/certs/tls.crt;
+            ssl_certificate_key /etc/nginx/certs/tls.key;
+            ssl_protocols TLSv1.2 TLSv1.3;
+
+            client_max_body_size 100m;
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_read_timeout 3600s;
+            proxy_send_timeout 3600s;
+
+            location / {
+                proxy_pass http://silo.homelab.svc.cluster.local:8090;
+                proxy_http_version 1.1;
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+                proxy_set_header Upgrade $http_upgrade;
+                proxy_set_header Connection $connection_upgrade;
+            }
+        }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: silo-https-nginx
+  namespace: homelab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: silo-https-nginx
+  template:
+    metadata:
+      labels:
+        app: silo-https-nginx
+    spec:
+      hostNetwork: true
+      # hostNetwork pods otherwise use the node resolver; keep cluster DNS so
+      # silo.homelab.svc.cluster.local resolves.
+      dnsPolicy: ClusterFirstWithHostNet
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - k3s-1
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - name: https
+              containerPort: 8444
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+            - name: cert
+              mountPath: /etc/nginx/certs
+              readOnly: true
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: silo-https-nginx
+        - name: cert
+          secret:
+            secretName: silo-tls
