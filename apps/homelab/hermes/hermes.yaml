@@ -79,7 +79,7 @@ spec:
           configure:
             image:
               repository: nousresearch/hermes-agent
-              tag: latest@sha256:46cb0bc70cdcbacd875b6594c28bc57c71b802fb8858742f2661cdc2405268d2
+              tag: latest@sha256:a573bcc2879965f535d2f4be4dae7165df041f162872afde5ad5d87064682761
             command:
               - /bin/sh
               - -c
@@ -98,7 +98,7 @@ spec:
           app:
             image:
               repository: nousresearch/hermes-agent
-              tag: latest@sha256:46cb0bc70cdcbacd875b6594c28bc57c71b802fb8858742f2661cdc2405268d2
+              tag: latest@sha256:a573bcc2879965f535d2f4be4dae7165df041f162872afde5ad5d87064682761
             args:
               - gateway
               - run
