@@ -1,7 +1,7 @@
 ---
 # nginx reverse proxy that terminates HTTPS for silo.jonschaeffer.dev on
 # k3s-1's :8444 and proxies to Silo's ClusterIP. Router forwards external
-# TCP 443 -> 192.168.0.67:8444. Buffering is off for media streaming and long
+# TCP 4443 -> 192.168.0.67:8444. Buffering is off for media streaming and long
 # uploads; the Silo ingress itself stays tailnet-only.
 apiVersion: v1
 kind: ConfigMap
@@ -36,7 +36,9 @@ data:
             location / {
                 proxy_pass http://silo.homelab.svc.cluster.local:8090;
                 proxy_http_version 1.1;
-                proxy_set_header Host $host;
+                # Keep the client's :4443 so Silo's request_origin matches
+                # SILO_PUBLIC_URL instead of dropping the non-default port.
+                proxy_set_header Host $http_host;
                 proxy_set_header X-Real-IP $remote_addr;
                 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
                 proxy_set_header X-Forwarded-Proto $scheme;

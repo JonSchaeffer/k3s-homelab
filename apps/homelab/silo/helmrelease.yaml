@@ -28,10 +28,11 @@ spec:
               tag: latest@sha256:a9510d2a3c773df83efd6363076c3662e6cdd45c946c9694113292cedb2b827a
             env:
               TZ: America/New_York
-              # Public hostname served by the nginx proxy in https-proxy.yaml.
-              # TLS terminates there, so Silo has to be told the URL clients use;
-              # otherwise it advertises its pod IP.
-              SILO_PUBLIC_URL: https://silo.jonschaeffer.dev
+              # Public URL served by the nginx proxy in https-proxy.yaml. The
+              # router exposes it on external TCP 4443; TLS terminates at the
+              # proxy, so Silo must be told the URL clients use (otherwise it
+              # advertises its pod IP and generates links without the port).
+              SILO_PUBLIC_URL: https://silo.jonschaeffer.dev:4443
               # Skylake iGPU. The intel device plugin injects /dev/dri/renderD128
               # from the requested gpu.intel.com/i915 slot.
               SILO_HW_ACCEL: vaapi
