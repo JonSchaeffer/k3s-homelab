@@ -16,3 +16,7 @@ spec:
         namespace: flux-system
       interval: 1m
   values:
+    prometheus:
+      enabled: true
+      servicemonitor:
+        enabled: true
