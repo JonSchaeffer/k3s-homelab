@@ -1,9 +1,0 @@
----
-# yaml-language-server: $schema=https://json.schemastore.org/kustomization
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-namespace: homelab
-resources:
-  # Jellyfin is retired. The claims are kept so its config is not lost;
-  # delete this directory to reclaim the 30Gi.
-  - ./pvc.yaml
