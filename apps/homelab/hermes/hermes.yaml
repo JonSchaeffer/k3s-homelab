@@ -74,8 +74,9 @@ spec:
             securityContext:
               runAsUser: 0
               runAsGroup: 0
-          # Keep the terminal backend selection in config.yaml (it overrides the
-          # PVC .env) so a stale "local" value can never silently re-enable it.
+          # Keep the terminal backend and Webapp settings in config.yaml (they
+          # override the PVC .env) so stale values can never silently re-enable
+          # the deprecated dashboard or a local terminal.
           configure:
             image:
               repository: nousresearch/hermes-agent
@@ -87,6 +88,10 @@ spec:
               - |
                 set -eu
                 hermes config set terminal.backend docker
+                # Webapp takes over the deprecated dashboard's address (0.0.0.0:9119).
+                hermes config set webapp.enabled true
+                hermes config set webapp.host 0.0.0.0
+                hermes config set webapp.port 9119
             env:
               HERMES_HOME: /opt/data
               HOME: /opt/data
@@ -108,8 +113,8 @@ spec:
               API_SERVER_ENABLED: "true"
               API_SERVER_HOST: 0.0.0.0
               API_SERVER_KEY: 23b193e867199c5a463c62d034101e68
-              HERMES_DASHBOARD: "1"
-              HERMES_DASHBOARD_HOST: 0.0.0.0
+              # Sign-in for the Webapp (replaces the deprecated dashboard slot);
+              # the Webapp uses the same HERMES_DASHBOARD_BASIC_AUTH_* provider.
               HERMES_DASHBOARD_BASIC_AUTH_USERNAME: jon
               HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: WH9liFYR8ywKkmm3
               HERMES_UID: "1000"
@@ -191,7 +196,7 @@ spec:
         ports:
           http:
             port: 8642
-          dashboard:
+          webapp:
             port: 9119
     ingress:
       api:
@@ -207,7 +212,7 @@ spec:
         tls:
           - hosts:
             - hermes-api
-      dashboard:
+      webapp:
         enabled: true
         className: tailscale
         hosts:
