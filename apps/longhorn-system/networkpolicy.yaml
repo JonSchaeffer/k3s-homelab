@@ -1,0 +1,25 @@
+---
+# Allow Prometheus (in the monitoring namespace) to scrape Longhorn Manager
+# metrics on port 9500. Longhorn's `networkPolicies.restrictInternalTraffic`
+# (default true in v1.12+) blocks non-Longhorn traffic to the manager pods.
+# NetworkPolicies are additive, so this permits monitoring without disabling
+# Longhorn's internal restrictions.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-prometheus-metrics
+  namespace: longhorn-system
+spec:
+  podSelector:
+    matchLabels:
+      app: longhorn-manager
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - port: 9500
+          protocol: TCP
+  policyTypes:
+    - Ingress
