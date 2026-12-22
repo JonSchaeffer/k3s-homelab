@@ -35,6 +35,13 @@
       "enabled": false
     },
     {
+      "description": "bazarr 1.6.3 migrations are incompatible with the existing DB (alembic 'Can't locate revision 3b8e5d1a7f20'). Pin to 1.6.2 until the DB is migrated deliberately.",
+      "matchPackageNames": [
+        "ghcr.io/home-operations/bazarr"
+      ],
+      "enabled": false
+    },
+    {
       "matchUpdateTypes": [
         "minor",
         "patch",
