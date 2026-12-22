@@ -62,6 +62,8 @@ spec:
               GITSYNC_REF: master
               GITSYNC_PERIOD: 24h
               GITSYNC_ROOT: /subcleaner
+              # emptyDir is root-owned but git-sync runs as uid 1000; trust it
+              GITSYNC_GIT_CONFIG: safe.directory:*
             resources:
               requests:
                 cpu: 10m
