@@ -188,7 +188,7 @@ spec:
         podMonitorSelectorNilUsesHelmValues: false
         probeSelectorNilUsesHelmValues: false
         retention: 30d
-        storage:
+        storageSpec:
           volumeClaimTemplate:
             spec:
               storageClassName: longhorn
