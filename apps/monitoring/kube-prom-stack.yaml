@@ -17,6 +17,9 @@ spec:
       interval: 1m
   values:
     fullnameOverride: prometheus
+    crds:
+      upgradeJob:
+        enabled: true
     defaultRules:
       create: true
       rules:
