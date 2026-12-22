@@ -25,7 +25,9 @@ spec:
           app:
             image:
               repository: ghcr.io/advplyr/audiobookshelf
-              tag: 3.0.0@sha256:fa87af8f53744247b52ccefbfa7a99e825eb561acad2012e41fe562387db97ef
+              # v3 is a breaking rewrite; the 3.0.0 upgrade times out (>5m). Pin to
+              # 2.39.0 (running version) until the migration is done deliberately.
+              tag: 2.39.0@sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed
             env:
               AUDIOBOOKSHELF_UID: 568
               AUDIOBOOKSHELF_GID: 568
