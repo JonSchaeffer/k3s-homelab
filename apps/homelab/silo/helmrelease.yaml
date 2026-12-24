@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: ghcr.io/silo-server/silo-server
-              tag: latest@sha256:6d5231003db3dee9ce4f01c97ab9523891f88bf701cc4427ca7f16b750179c35
+              tag: latest@sha256:c1200b4be71e3558011dba7b87031db413fde2e0a868d73656a14fe108ba38b1
             env:
               TZ: America/New_York
               # Public URL served by the nginx proxy in https-proxy.yaml. The
