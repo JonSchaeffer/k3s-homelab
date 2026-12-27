@@ -88,6 +88,15 @@ spec:
               - |
                 set -eu
                 hermes config set terminal.backend docker
+                # The gateway builds each turn's terminal policy from config.yaml
+                # (defaults <- profile .env <- launch env overlay <- terminal: <- managed),
+                # not from the pod's TERMINAL_DOCKER_* env: sandboxes were starting with
+                # docker_volumes: [] and no k8s tooling / kubeconfig. Set the mounts and
+                # env here so the in-cluster kubeconfig (tokenFile on the SA token) and
+                # kubectl are always present in the sandbox.
+                hermes config set terminal.docker_volumes '["/opt/hermes-tools/kubectl:/usr/local/bin/kubectl:ro","/opt/hermes-tools/helm:/usr/local/bin/helm:ro","/opt/hermes-tools/flux:/usr/local/bin/flux:ro","/opt/hermes-tools/kustomize:/usr/local/bin/kustomize:ro","/opt/hermes-tools/yq:/usr/local/bin/yq:ro","/opt/hermes-tools/jq:/usr/local/bin/jq:ro","/opt/hermes-tools/gh:/usr/local/bin/gh:ro","/opt/hermes-tools:/opt/hermes-tools:ro","/var/run/secrets/kubernetes.io/serviceaccount:/opt/k8s-secrets:ro"]'
+                hermes config set terminal.docker_env '{"KUBECONFIG":"/opt/hermes-tools/kubeconfig"}'
+                hermes config set terminal.docker_forward_env '["GITHUB_TOKEN","GH_TOKEN"]'
                 # Webapp takes over the deprecated dashboard's address (0.0.0.0:9119).
                 hermes config set webapp.enabled true
                 hermes config set webapp.host 0.0.0.0
