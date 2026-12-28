@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: lscr.io/linuxserver/lazylibrarian
-              tag: latest@sha256:a3d3fe32aedd8d86d20c61775f1ae81848c7606f6c709142f667572131509d23
+              tag: latest@sha256:77f39423cc622973b2fd2d79c1e2670bb78cc1b5b8cd1ece4baad61102cdc79f
             env:
               PUID: "568"
               PGID: "568"
